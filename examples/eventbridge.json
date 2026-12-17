@@ -1,0 +1,7 @@
+[
+  {
+    "Source": "cloudpulse.demo",
+    "DetailType": "Service state changed",
+    "Detail": "{\"event_id\":\"outage-demo-01\",\"state\":\"DOWN\",\"http_status\":503,\"latency_ms\":12}"
+  }
+]
