@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101419"><title>CloudPulse AI · Operations console</title>
 <style>
 :root{color-scheme:dark;--bg:#101419;--surface:#161c23;--edge:#293440;--text:#eef3f5;--muted:#a2b2bd;--light:#89ead1;--red:#ffa69c;--yellow:#ffd393;font:15px/1.55 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 60% 0,#192730,transparent 48%),var(--bg);color:var(--text)}main{max-width:1260px;margin:auto;padding:0 28px 36px}.mono,.eyebrow{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase}.eyebrow{color:var(--light)}header{display:flex;justify-content:space-between;align-items:center;min-height:70px;border-bottom:1px solid var(--edge);gap:12px}header strong{font-size:17px;letter-spacing:-.02em}.brand{display:flex;align-items:center;gap:12px}.mark{width:29px;height:29px;border:1px solid #497366;display:grid;place-items:center;border-radius:8px;color:var(--light);background:#243d39;font:bold 18px ui-monospace}.tag{border:1px solid var(--edge);padding:5px 9px;border-radius:6px;color:var(--muted)}.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:33px 0 23px}h1{font-size:clamp(32px,5vw,55px);letter-spacing:-.055em;line-height:1;margin:8px 0}p{color:var(--muted);margin:5px 0}.buttons{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}button{font:inherit;padding:7px 12px;background:#1b232c;color:var(--text);border:1px solid #394653;border-radius:7px;cursor:pointer;white-space:nowrap}button:hover,button:focus-visible{border-color:var(--light)}button[aria-pressed=true]{color:#082923;background:var(--light);border-color:var(--light);font-weight:700}button:disabled{opacity:.5;cursor:wait}.alert{color:var(--yellow);margin-bottom:12px}.alert:empty{display:none}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}.card{background:var(--surface);border:1px solid var(--edge);border-radius:13px;min-width:0}.metric{padding:12px 16px}.value{font-size:26px;font-weight:650;letter-spacing:-.04em}.label,.muted{color:var(--muted)}.good{color:var(--light)}.warn{color:var(--yellow)}.bad{color:var(--red)}.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:14px;align-items:start}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--edge)}h2{font-size:15px;margin:0}h3{font-size:14px;margin:0 0 5px}.stage{position:relative;background:radial-gradient(ellipse at 55% 44%,#1c3037,#111820 68%);overflow:hidden}.stage canvas{display:block;width:100%;height:350px;cursor:grab;touch-action:pan-y}.stage canvas.drag{cursor:grabbing}.canvasnote{position:absolute;left:12px;bottom:10px;color:var(--muted);pointer-events:none}.inside{padding:14px 16px}.nodetabs{display:flex;gap:6px;flex-wrap:wrap}.nodetabs button{font-size:12px}.inspect{min-height:45px}.triage{display:grid;gap:11px}.triage p{font-size:14px}.next{border-left:3px solid var(--light);padding:9px 12px;background:#1c2c2e;border-radius:0 8px 8px 0}.hyp{background:#121920;border:1px solid #2b3844;border-radius:8px;padding:9px 11px;margin-top:7px}.hyp p{margin:3px 0}.triage{overflow-wrap:anywhere}.history{margin-top:14px}.tablewrap{overflow:auto;max-height:260px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:8px 15px;border-bottom:1px solid var(--edge);white-space:nowrap}th{position:sticky;top:0;background:var(--surface);color:var(--muted);font-weight:500}.pill{color:var(--muted);font-size:12px}footer{margin-top:15px;color:var(--muted);font-size:12px}@media(max-width:780px){main{padding:0 14px 25px}.hero{flex-direction:column;align-items:start;padding:23px 0 15px}.grid{grid-template-columns:1fr}.stage canvas{height:290px}.metric{padding:8px}.value{font-size:20px}}@media(max-width:420px){.tag{display:none}.stats{gap:6px}.label{letter-spacing:.02em}}
+.incident-toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;border-bottom:1px solid #344853;padding:0 0 16px;margin-bottom:16px}.incident-toolbar label{display:grid;gap:5px;flex:1;min-width:150px}.incident-toolbar select{width:100%;color:#eaf5f5;background:#172730;padding:8px;border:1px solid #435f68;border-radius:8px;font:inherit}.incident-toolbar button:disabled{opacity:.5;cursor:not-allowed}
 </style></head><body><main>
 <header><div class="brand"><span class="mark" aria-hidden="true">⌁</span><strong>CloudPulse AI</strong></div><span class="mono tag">Local operations console</span></header>
 <section class="hero" aria-labelledby="title"><div><span class="eyebrow">01 / Incident lab</span><h1 id="title">Service observatory</h1><p>Watch a service, replay a failure, and see what the evidence supports.</p></div><div><div class="mono muted">Scenario simulator</div><div class="buttons" id="scenarios"><button data-mode="healthy" aria-pressed="false">Healthy</button><button data-mode="slow" aria-pressed="false">Slow</button><button data-mode="outage" aria-pressed="false">Outage</button></div></div></section>
@@ -9,14 +10,14 @@
 <div class="stats"><div class="card metric"><div class="mono label">Service state</div><div id="state" class="value">Connecting</div></div><div class="card metric"><div class="mono label">Recent availability</div><div id="availability" class="value">—</div></div><div class="card metric"><div class="mono label">P95 latency</div><div id="latency" class="value">—</div></div></div>
 <div class="grid">
 <section class="card"><div class="cardhead"><div><div class="eyebrow">02 / Spatial map</div><h2>Probe and triage topology</h2></div><button id="reset" aria-label="Reset map orientation">Reset view</button></div><div class="stage"><canvas id="map" aria-label="3D diagram showing the demo probe, service, evidence and incident triage. Use the buttons below for keyboard selection.">Service topology is listed below.</canvas><span class="canvasnote mono">Drag to rotate · Select a node</span></div><div class="inside"><div id="nodes" class="nodetabs" aria-label="Topology nodes"></div><div class="inspect"><p id="node-detail"></p></div></div></section>
-<section class="card"><div class="cardhead"><div><div class="eyebrow">03 / Decision support</div><h2>Incident briefing</h2></div><span id="source" class="pill">Waiting for evidence</span></div><div class="inside triage" id="triage"><p>No incident loaded yet. Select Slow or Outage to generate evidence.</p></div></section>
+<section class="card"><div class="cardhead"><div><div class="eyebrow">03 / Decision support</div><h2>Incident briefing</h2></div><span id="source" class="pill">Waiting for evidence</span></div><div class="inside"><div class="incident-toolbar"><label><span class="mono muted">Inspect transition</span><select id="event-history"><option value="latest">Follow latest</option></select></label><button id="export-incident" disabled>Export JSON</button></div><div class="triage" id="triage"><p>No incident loaded yet. Select Slow or Outage to generate evidence.</p></div></div></section>
 </div>
 <section class="card history"><div class="cardhead"><div><div class="eyebrow">04 / Evidence trail</div><h2>Recent HTTP samples</h2></div><span class="pill" id="freshness">Waiting for first sample</span></div><div class="tablewrap"><table><thead><tr><th scope="col">Local time</th><th scope="col">HTTP status</th><th scope="col">Latency</th><th scope="col">Probe result</th></tr></thead><tbody id="samples"></tbody></table></div></section>
 <footer>Local simulation · No live accounts, state-changing remediation, or cloud credentials required.</footer>
 </main><script>
 'use strict';
 const by=id=>document.getElementById(id), modes=[...document.querySelectorAll('[data-mode]')], canvas=by('map'), ctx=canvas.getContext('2d');
-let data=null,pending=false,loadError='',actionError='',selection=1,yaw=-.38,pitch=.36,screenNodes=[],drag=null,width=0,height=0,renderKey='',lastUpdated=null;
+let data=null,pending=false,loadError='',actionError='',selection=1,yaw=-.38,pitch=.36,screenNodes=[],drag=null,width=0,height=0,renderKey='',lastUpdated=null,sampleKey='',timelineKey='',selectedIncident=null;
 const nodes=[
  {name:'HTTP probe',p:[-1.55,.35,.10],text:'Periodically measures the fixed local demo endpoint. It records latency and HTTP status.'},
  {name:'Demo service',p:[.15,.7,1.1],text:'The only service probed by the local demo. Scenario buttons change its behavior.'},
@@ -56,11 +57,24 @@ function metrics(){
  const s=by('state');s.textContent=data.state;s.className='value '+stateColor(data.state);
  by('availability').textContent=data.availability==null?'—':Number(data.availability).toFixed(1)+'%';by('latency').textContent=data.p95_ms==null?'—':Math.round(data.p95_ms)+' ms';
  modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===data.mode)));
- const sample=data.samples.at(-1);by('freshness').textContent=sample?'Latest probe '+displayDate(sample.time):'Waiting for first sample';
- by('samples').replaceChildren(...[...data.samples].reverse().map(s=>{const row=el('tr');[displayDate(s.time),s.status??'No response',s.ms==null?'—':Math.round(s.ms)+' ms',s.ok?'Successful':'Failed'].forEach((v,i)=>row.append(el('td',v,i===3?(s.ok?'good':'bad'):null)));return row}));select(selection);
+ const sample=data.samples.at(-1);by('freshness').textContent=data.probe?.status==='storage_degraded'?'Evidence store unavailable':sample?'Latest probe '+displayDate(sample.time):'Waiting for first sample';
+ const nextSampleKey=(sample?.time??'')+'|'+data.samples.length;
+ if(nextSampleKey!==sampleKey){sampleKey=nextSampleKey;
+ by('samples').replaceChildren(...[...data.samples].reverse().map(s=>{const row=el('tr');[displayDate(s.time),s.status??'No response',s.ms==null?'—':Math.round(s.ms)+' ms',s.ok?'Successful':'Failed'].forEach((v,i)=>row.append(el('td',v,i===3?(s.ok?'good':'bad'):null)));return row}));}select(selection);
 }
+const history=by('event-history'), exportButton=by('export-incident');
 function incident(){
- const latest=data.events[0], key=JSON.stringify(latest??null);
+ const nextTimelineKey=data.events.map(e=>e.sequence).join(',');
+ if(nextTimelineKey!==timelineKey){
+  timelineKey=nextTimelineKey;
+  const selected=history.value;
+  const head=el('option','Follow latest');head.value='latest';
+  history.replaceChildren(head,...data.events.map(e=>{const option=el('option',e.state+' · '+displayDate(e.time));option.value=String(e.sequence);return option}));
+  history.value=data.events.some(e=>String(e.sequence)===selected)?selected:'latest';
+ }
+ const latest=(history.value==='latest'?data.events[0]:data.events.find(e=>String(e.sequence)===history.value))??null;
+ selectedIncident=latest;exportButton.disabled=!latest;
+ const key=JSON.stringify(latest);
  if(key===renderKey)return;renderKey=key;
  const pane=by('triage');pane.replaceChildren();
  if(!latest){by('source').textContent='No transitions';pane.append(el('p','No incident yet. Select Slow or Outage to generate evidence.'));return}
@@ -72,6 +86,13 @@ function incident(){
  if(latest.evidence){const e=latest.evidence;pane.append(el('p',[(e.id?'Evidence '+e.id:null),e.http_status!=null?'HTTP '+e.http_status:'No HTTP response',e.latency_ms!=null?Math.round(e.latency_ms)+' ms':null].filter(Boolean).join(' · ')))}
  const next=el('div',null,'next');next.append(el('span','Next read-only check','mono good'),el('p',typeof gap?.next_test==='string'?gap.next_test:gap?.next_test?.instruction??latest.next_action??'Continue observing probe samples.'));if(latest.requires_human_review)next.append(el('small','Human review required before any corrective action.','muted'));pane.append(next);
 }
+history.addEventListener('change',()=>{if(data)incident()});
+exportButton.addEventListener('click',()=>{
+ if(!selectedIncident)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(selectedIncident,null,2)+'\n'],{type:'application/json'}));
+ const link=el('a');link.href=url;link.download='cloudpulse-incident-'+selectedIncident.sequence+'.json';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 function report(){by('connection').textContent=actionError||loadError}
 async function poll(){
  try{const res=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!res.ok)throw Error(res.status);data=await res.json();metrics();incident();lastUpdated=Date.now();loadError=''}

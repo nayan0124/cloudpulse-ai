@@ -66,3 +66,10 @@ py -3.12 -m unittest -v
 Tests start the app as a separate process, exercise the real HTTP endpoints and verify restart persistence. Other tests cover malformed input, evidence-gap logic, Bedrock success/fallback and DynamoDB duplicate handling with test doubles. These are not live AWS or Docker tests.
 
 The second AWS fixture, `examples/eventbridge-with-trace.json`, adds a synthetic trace that changes the recommended check. To make it yours, add another scenario (for example, distinguishing a slow database from an overloaded application), then record a demo explaining **why HTTP 503 alone is insufficient**. That gives you a concrete design decision to discuss in an interview. Keep AWS, Docker, and model claims on your Resume aligned with what you personally ran and can explain.
+
+## Incident replay and operational limits
+
+- **Inspect a transition** in the dashboard to review a previous outage even after the demo service has recovered. **Export JSON** saves the selected incident, including its evidence and next check.
+- `GET /api/incidents?state=DOWN&limit=20` filters persisted incidents. Pass the returned `next_before` as `before` to fetch the next page without repeating the boundary event.
+- SQLite uses write-ahead logging. During temporary write contention, the dashboard reports degraded evidence storage; the probe retries and resumes without restarting. A periodic cleanup keeps about 7,200 samples and 1,000 events, plus pending cleanup.
+- The public repository's **Python tests** workflow runs the local tests. Its demo job uses a real headless Chromium browser against the Python app, verifies an outage, recovers the service, replays the prior incident, and tests the JSON export. It saves screenshots and a short recording as workflow artifacts; no AWS account or paid service is involved.

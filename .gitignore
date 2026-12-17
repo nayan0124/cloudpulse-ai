@@ -4,3 +4,7 @@ __pycache__/
 data/
 .env
 *.sqlite*
+
+# Browser demo output and locally installed test tooling
+demo-artifacts/
+node_modules/
