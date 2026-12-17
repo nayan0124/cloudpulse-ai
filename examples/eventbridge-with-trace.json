@@ -1,0 +1,7 @@
+[
+  {
+    "Source": "cloudpulse.demo",
+    "DetailType": "Service state changed",
+    "Detail": "{\"event_id\": \"outage-with-trace-02\", \"state\": \"DOWN\", \"http_status\": 503, \"latency_ms\": 12, \"trace\": {\"id\": \"trace-42\", \"first_error\": \"dependency\"}}"
+  }
+]
