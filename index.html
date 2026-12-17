@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101419"><title>CloudPulse AI · Operations console</title>
+<style>
+:root{color-scheme:dark;--bg:#101419;--surface:#161c23;--edge:#293440;--text:#eef3f5;--muted:#a2b2bd;--light:#89ead1;--red:#ffa69c;--yellow:#ffd393;font:15px/1.55 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 60% 0,#192730,transparent 48%),var(--bg);color:var(--text)}main{max-width:1260px;margin:auto;padding:0 28px 36px}.mono,.eyebrow{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase}.eyebrow{color:var(--light)}header{display:flex;justify-content:space-between;align-items:center;min-height:70px;border-bottom:1px solid var(--edge);gap:12px}header strong{font-size:17px;letter-spacing:-.02em}.brand{display:flex;align-items:center;gap:12px}.mark{width:29px;height:29px;border:1px solid #497366;display:grid;place-items:center;border-radius:8px;color:var(--light);background:#243d39;font:bold 18px ui-monospace}.tag{border:1px solid var(--edge);padding:5px 9px;border-radius:6px;color:var(--muted)}.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:33px 0 23px}h1{font-size:clamp(32px,5vw,55px);letter-spacing:-.055em;line-height:1;margin:8px 0}p{color:var(--muted);margin:5px 0}.buttons{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}button{font:inherit;padding:7px 12px;background:#1b232c;color:var(--text);border:1px solid #394653;border-radius:7px;cursor:pointer;white-space:nowrap}button:hover,button:focus-visible{border-color:var(--light)}button[aria-pressed=true]{color:#082923;background:var(--light);border-color:var(--light);font-weight:700}button:disabled{opacity:.5;cursor:wait}.alert{color:var(--yellow);margin-bottom:12px}.alert:empty{display:none}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}.card{background:var(--surface);border:1px solid var(--edge);border-radius:13px;min-width:0}.metric{padding:12px 16px}.value{font-size:26px;font-weight:650;letter-spacing:-.04em}.label,.muted{color:var(--muted)}.good{color:var(--light)}.warn{color:var(--yellow)}.bad{color:var(--red)}.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:14px;align-items:start}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--edge)}h2{font-size:15px;margin:0}h3{font-size:14px;margin:0 0 5px}.stage{position:relative;background:radial-gradient(ellipse at 55% 44%,#1c3037,#111820 68%);overflow:hidden}.stage canvas{display:block;width:100%;height:350px;cursor:grab;touch-action:pan-y}.stage canvas.drag{cursor:grabbing}.canvasnote{position:absolute;left:12px;bottom:10px;color:var(--muted);pointer-events:none}.inside{padding:14px 16px}.nodetabs{display:flex;gap:6px;flex-wrap:wrap}.nodetabs button{font-size:12px}.inspect{min-height:45px}.triage{display:grid;gap:11px}.triage p{font-size:14px}.next{border-left:3px solid var(--light);padding:9px 12px;background:#1c2c2e;border-radius:0 8px 8px 0}.hyp{background:#121920;border:1px solid #2b3844;border-radius:8px;padding:9px 11px;margin-top:7px}.hyp p{margin:3px 0}.triage{overflow-wrap:anywhere}.history{margin-top:14px}.tablewrap{overflow:auto;max-height:260px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:8px 15px;border-bottom:1px solid var(--edge);white-space:nowrap}th{position:sticky;top:0;background:var(--surface);color:var(--muted);font-weight:500}.pill{color:var(--muted);font-size:12px}footer{margin-top:15px;color:var(--muted);font-size:12px}@media(max-width:780px){main{padding:0 14px 25px}.hero{flex-direction:column;align-items:start;padding:23px 0 15px}.grid{grid-template-columns:1fr}.stage canvas{height:290px}.metric{padding:8px}.value{font-size:20px}}@media(max-width:420px){.tag{display:none}.stats{gap:6px}.label{letter-spacing:.02em}}
+</style></head><body><main>
+<header><div class="brand"><span class="mark" aria-hidden="true">⌁</span><strong>CloudPulse AI</strong></div><span class="mono tag">Local operations console</span></header>
+<section class="hero" aria-labelledby="title"><div><span class="eyebrow">01 / Incident lab</span><h1 id="title">Service observatory</h1><p>Watch a service, replay a failure, and see what the evidence supports.</p></div><div><div class="mono muted">Scenario simulator</div><div class="buttons" id="scenarios"><button data-mode="healthy" aria-pressed="false">Healthy</button><button data-mode="slow" aria-pressed="false">Slow</button><button data-mode="outage" aria-pressed="false">Outage</button></div></div></section>
+<div id="connection" class="alert" role="status"></div>
+<div class="stats"><div class="card metric"><div class="mono label">Service state</div><div id="state" class="value">Connecting</div></div><div class="card metric"><div class="mono label">Recent availability</div><div id="availability" class="value">—</div></div><div class="card metric"><div class="mono label">P95 latency</div><div id="latency" class="value">—</div></div></div>
+<div class="grid">
+<section class="card"><div class="cardhead"><div><div class="eyebrow">02 / Spatial map</div><h2>Probe and triage topology</h2></div><button id="reset" aria-label="Reset map orientation">Reset view</button></div><div class="stage"><canvas id="map" aria-label="3D diagram showing the demo probe, service, evidence and incident triage. Use the buttons below for keyboard selection.">Service topology is listed below.</canvas><span class="canvasnote mono">Drag to rotate · Select a node</span></div><div class="inside"><div id="nodes" class="nodetabs" aria-label="Topology nodes"></div><div class="inspect"><p id="node-detail"></p></div></div></section>
+<section class="card"><div class="cardhead"><div><div class="eyebrow">03 / Decision support</div><h2>Incident briefing</h2></div><span id="source" class="pill">Waiting for evidence</span></div><div class="inside triage" id="triage"><p>No incident loaded yet. Select Slow or Outage to generate evidence.</p></div></section>
+</div>
+<section class="card history"><div class="cardhead"><div><div class="eyebrow">04 / Evidence trail</div><h2>Recent HTTP samples</h2></div><span class="pill" id="freshness">Waiting for first sample</span></div><div class="tablewrap"><table><thead><tr><th scope="col">Local time</th><th scope="col">HTTP status</th><th scope="col">Latency</th><th scope="col">Probe result</th></tr></thead><tbody id="samples"></tbody></table></div></section>
+<footer>Local simulation · No live accounts, state-changing remediation, or cloud credentials required.</footer>
+</main><script>
+'use strict';
+const by=id=>document.getElementById(id), modes=[...document.querySelectorAll('[data-mode]')], canvas=by('map'), ctx=canvas.getContext('2d');
+let data=null,pending=false,loadError='',actionError='',selection=1,yaw=-.38,pitch=.36,screenNodes=[],drag=null,width=0,height=0,renderKey='',lastUpdated=null;
+const nodes=[
+ {name:'HTTP probe',p:[-1.55,.35,.10],text:'Periodically measures the fixed local demo endpoint. It records latency and HTTP status.'},
+ {name:'Demo service',p:[.15,.7,1.1],text:'The only service probed by the local demo. Scenario buttons change its behavior.'},
+ {name:'Evidence store',p:[1.47,-.34,-.28],text:'Stores recent probe measurements and incident evidence in the local SQLite database.'},
+ {name:'Triage engine',p:[.14,-.33,-1.48],text:'Compares possible causes and suggests the next read-only check. The local demo uses deterministic rules.'}
+];
+const stateColor=s=>s==='DOWN'?'bad':s==='SLOW'?'warn':s==='UP'?'good':'muted';
+const statusColor=()=>({bad:'#ffa69c',warn:'#ffd393',good:'#89ead1',muted:'#a2b2bd'})[stateColor(data?.state)];
+const displayDate=v=>v ? new Date(v).toLocaleTimeString() : '—';
+function el(tag,content,cls){const n=document.createElement(tag);if(content!=null)n.textContent=content;if(cls)n.className=cls;return n}
+const nodeButtons=nodes.map((n,i)=>{const b=el('button',n.name);b.addEventListener('click',()=>select(i));by('nodes').append(b);return b});
+function select(i){selection=i;nodeButtons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));by('node-detail').textContent=nodes[i].text+(i===1&&data?' Current state: '+data.state+'.':'');draw()}
+function project([x,y,z]){const ax=Math.cos(yaw)*x-Math.sin(yaw)*z, az=Math.sin(yaw)*x+Math.cos(yaw)*z, ay=Math.cos(pitch)*y-Math.sin(pitch)*az, dep=Math.sin(pitch)*y+Math.cos(pitch)*az;const scale=Math.min(width/5.25,height/4.15)*5.4/(5.4-dep);return {x:width*.5+ax*scale,y:height*.50-ay*scale,z:dep,r:scale*.22}}
+function line(a,b,color,w=1){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+function draw(){
+ if(!ctx||!width)return;ctx.clearRect(0,0,width,height);
+ for(let i=-3;i<=3;i++){line(project([i,-.9,-3]),project([i,-.9,3]),'#344c5980');line(project([-3,-.9,i]),project([3,-.9,i]),'#344c5980')}
+ screenNodes=nodes.map((n,i)=>({...project(n.p),i}));
+ nodes.forEach((n,i)=>line(screenNodes[i],project([n.p[0],-.9,n.p[2]]),'#57788275'));
+ [[0,1],[0,2],[2,3]].forEach(([a,b])=>line(screenNodes[a],screenNodes[b],'#5abda6a0',2));
+ [...screenNodes].sort((a,b)=>a.z-b.z).forEach(({x,y,r,i})=>{
+ const c=i===1?statusColor():'#89ead1';const grad=ctx.createRadialGradient(x-r*.3,y-r*.38,1,x,y,r);grad.addColorStop(0,'#d8fff5');grad.addColorStop(.28,c);grad.addColorStop(1,'#244a4b');
+ if(i===selection){ctx.beginPath();ctx.arc(x,y,r+7,0,Math.PI*2);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.stroke()}
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();
+ ctx.font='600 11px system-ui';ctx.textAlign='center';const name=nodes[i].name;const tw=ctx.measureText(name).width+12, pos=Math.max(tw/2+4,Math.min(width-tw/2-4,x)), labelY=y+r+9;
+ ctx.fillStyle='#0f171feb';ctx.fillRect(pos-tw/2,labelY,tw,18);ctx.fillStyle='#eaf5f5';ctx.fillText(name,pos,labelY+13)
+ });
+}
+function size(){if(!ctx)return;const box=canvas.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2);width=box.width;height=box.height;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(size).observe(canvas);else window.addEventListener('resize',size);
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4&&!drag.moved)return;drag.moved=true;canvas.classList.add('drag');yaw+=dx*.012;pitch=Math.max(-.9,Math.min(1.28,pitch+dy*.01));draw()});
+canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const r=canvas.getBoundingClientRect();const hit=[...screenNodes].sort((a,b)=>b.z-a.z).find(n=>Math.hypot(e.clientX-r.left-n.x,e.clientY-r.top-n.y)<n.r+10);if(hit)select(hit.i)}drag=null;canvas.classList.remove('drag')});
+canvas.addEventListener('pointercancel',()=>{drag=null;canvas.classList.remove('drag')});
+by('reset').onclick=()=>{yaw=-.38;pitch=.36;draw()};
+function metrics(){
+ const s=by('state');s.textContent=data.state;s.className='value '+stateColor(data.state);
+ by('availability').textContent=data.availability==null?'—':Number(data.availability).toFixed(1)+'%';by('latency').textContent=data.p95_ms==null?'—':Math.round(data.p95_ms)+' ms';
+ modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===data.mode)));
+ const sample=data.samples.at(-1);by('freshness').textContent=sample?'Latest probe '+displayDate(sample.time):'Waiting for first sample';
+ by('samples').replaceChildren(...[...data.samples].reverse().map(s=>{const row=el('tr');[displayDate(s.time),s.status??'No response',s.ms==null?'—':Math.round(s.ms)+' ms',s.ok?'Successful':'Failed'].forEach((v,i)=>row.append(el('td',v,i===3?(s.ok?'good':'bad'):null)));return row}));select(selection);
+}
+function incident(){
+ const latest=data.events[0], key=JSON.stringify(latest??null);
+ if(key===renderKey)return;renderKey=key;
+ const pane=by('triage');pane.replaceChildren();
+ if(!latest){by('source').textContent='No transitions';pane.append(el('p','No incident yet. Select Slow or Outage to generate evidence.'));return}
+ const gap=latest.evidence_gap, src=String(latest.summary_source??'').toLowerCase();
+ by('source').textContent=src.includes('bedrock')?'Amazon Bedrock summary':'Local rules';
+ const top=el('div');top.append(el('span',[latest.state,latest.severity,displayDate(latest.time)].filter(Boolean).join(' · '),'mono '+stateColor(latest.state)),el('p',latest.summary ?? 'No summary.'));pane.append(top);
+ if(gap?.conclusion) pane.append(el('p',gap.conclusion));
+ if(Array.isArray(gap?.hypotheses)&&gap.hypotheses.length){const hs=el('div');hs.append(el('div','Competing hypotheses','mono muted'));for(const h of gap.hypotheses){const item=el('div',null,'hyp');item.append(el('h3',h.label),el('p',h.limitation));if(h.evidence_ids?.length)item.append(el('small','Evidence: '+h.evidence_ids.join(', '),'muted'));hs.append(item)}pane.append(hs)}
+ if(latest.evidence){const e=latest.evidence;pane.append(el('p',[(e.id?'Evidence '+e.id:null),e.http_status!=null?'HTTP '+e.http_status:'No HTTP response',e.latency_ms!=null?Math.round(e.latency_ms)+' ms':null].filter(Boolean).join(' · ')))}
+ const next=el('div',null,'next');next.append(el('span','Next read-only check','mono good'),el('p',typeof gap?.next_test==='string'?gap.next_test:gap?.next_test?.instruction??latest.next_action??'Continue observing probe samples.'));if(latest.requires_human_review)next.append(el('small','Human review required before any corrective action.','muted'));pane.append(next);
+}
+function report(){by('connection').textContent=actionError||loadError}
+async function poll(){
+ try{const res=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!res.ok)throw Error(res.status);data=await res.json();metrics();incident();lastUpdated=Date.now();loadError=''}
+ catch(e){loadError=lastUpdated?'Live updates interrupted. Showing last received data.':'Cannot connect to CloudPulse. Start the local server and open its URL.'}
+ report();setTimeout(poll,1000)
+}
+modes.forEach(b=>b.addEventListener('click',async()=>{
+ if(pending)return;pending=true;actionError='';report();modes.forEach(m=>m.disabled=true);
+ try{const res=await fetch('/demo/mode/'+b.dataset.mode,{method:'POST',headers:{'X-CloudPulse-Demo':'1'},signal:AbortSignal.timeout(5000)});if(!res.ok)throw Error(res.status);const body=await res.json();modes.forEach(m=>m.setAttribute('aria-pressed',String(m.dataset.mode===body.mode)));by('freshness').textContent='Scenario set. Waiting for next probe.'}
+ catch(e){actionError='Could not change the scenario. Try again.';report()}
+ finally{pending=false;modes.forEach(m=>m.disabled=false)}
+}));
+select(1);poll();
+</script></body></html>

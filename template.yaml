@@ -1,0 +1,55 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: CloudPulse AI synthetic event triage, no public endpoints
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: ''
+    Description: Optional Converse-compatible regional foundation model ID
+Conditions:
+  UseBedrock: !Not [!Equals [!Ref BedrockModelId, '']]
+Resources:
+  Reports:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: event_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: event_id
+          KeyType: HASH
+  TriageFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      Handler: handler.lambda_handler
+      CodeUri: triage/
+      Timeout: 20
+      MemorySize: 128
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Reports
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt Reports.Arn
+        - !If
+          - UseBedrock
+          - Statement:
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${BedrockModelId}'
+          - !Ref AWS::NoValue
+      Events:
+        DemoEvent:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source: [cloudpulse.demo]
+              detail-type: ['Service state changed']
+Outputs:
+  ReportsTableName:
+    Value: !Ref Reports
